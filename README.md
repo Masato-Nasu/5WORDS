@@ -68,7 +68,7 @@ AIがその日の新出5語を選び、**5語すべてを使った自然な英�
 
 - APIキーをGitHubのソースコードに埋め込みません
 - Cloudflare Pagesの `OPENAI_API_KEY` Secretも不要です
-- APIキーは利用端末のブラウザ `localStorage` に保存されます
+- APIキーはメモリに保持し、明示的に選択した場合のみタブの `sessionStorage` に保存します。旧localStorageのキーは移行確認後に削除します。
 - API呼び出し時のみ、同一サイトのPages Functionを経由してOpenAI APIへ送信します
 - Pages FunctionはAPIキーを永続保存しません
 - API利用料金は、入力したOpenAI APIキーのアカウントに発生します
@@ -88,7 +88,6 @@ AIがその日の新出5語を選び、**5語すべてを使った自然な英�
 - シール
 - 覚えた単語一覧の元データ
 - 一覧テスト履歴
-- APIキー
 
 上記は `localStorage`、生成画像は Cache Storage を利用します。
 ブラウザのサイトデータを削除すると、これらのデータも削除されます。
@@ -127,6 +126,8 @@ npx wrangler pages deploy . --project-name five-words-test --branch main
 
 ## Version
 
-**v0.1.3 BYOK**
+**v0.1.4 BYOK**
 
 Current curriculum start date: **2026-08-09**
+
+API通信はリダイレクトを拒否し、リクエストのUTF-8/JSON・容量を検証します。PWA更新は旧アプリシェルキャッシュのみ削除し、生成済み教材画像と学習記録を保持します。タブを閉じた場合はAPIキーの再入力が必要になる場合があります。

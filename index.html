@@ -98,21 +98,23 @@
 <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
   <div class="modal">
     <h2 id="apiModalTitle">OpenAI APIキー</h2>
-    <p>BYOK（Bring Your Own Key）方式です。入力したキーはこの端末のブラウザ内に保存され、教材や画像を生成するときだけ、このサイトのCloudflare Pages Functionを経由してOpenAI APIへ送られます。CloudflareのSecretには保存しません。</p>
+    <p>BYOK（Bring Your Own Key）方式です。入力したキーは通常このページのメモリに保持され、教材や画像を生成するときだけ、このサイトのCloudflare Pages Functionを経由してOpenAI APIへ送られます。CloudflareのSecretには保存しません。</p>
     <div class="key-input-wrap">
       <input class="key-input" id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false" />
       <button class="mini-btn" id="toggleKeyBtn" type="button">表示</button>
     </div>
-    <button class="primary" id="saveKeyBtn" type="button">この端末に保存</button>
+    <label><input type="checkbox" id="rememberKey"> このタブを開いている間は保持する（再読み込み対応）</label>
+    <p class="key-note" id="keyStorageWarning" hidden>以前の保存領域の移行・削除を確認できません。キーを削除するかブラウザのサイト設定をご確認ください。</p>
+    <button class="primary" id="saveKeyBtn" type="button">設定する</button>
     <button class="secondary danger" id="deleteKeyBtn" type="button">保存したキーを削除</button>
     <button class="secondary" id="closeKeyBtn" type="button">閉じる</button>
     <div class="key-note">API利用料は、入力したOpenAI APIキーのアカウントに発生します。教材文は低コストのテキストモデル、画像はGPT Image 2のlow品質を使います。</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="./app-core.js"></script>
+<script src="./app-core.js?v=0.1.4"></script>
 <script src="./app-lesson.js"></script>
-<script src="./app-calendar.js"></script>
+<script src="./app-calendar.js?v=0.1.4"></script>
 <script src="./app-learned.js"></script>
 </body>
 </html>

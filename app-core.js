@@ -23,7 +23,32 @@ async function paintLessonImage(k){
   const box=$('#sceneBox'),btn=$('#imageBtn'); if(!box||!btn)return; const url=await loadLessonImage(k);
   if(url){box.innerHTML=`<img alt="今日の英文の情景" src="${url}">`;btn.textContent='画像を再生成'}
 }
-function getApiKey(){ return (localStorage.getItem(API_KEY_STORAGE)||'').trim(); }
+/* BYOK_SESSION_START */
+let apiKeyMemory='';
+let keyStorageWarning=false;
+function loadApiKey(){
+ let saved='',legacy='';
+ try{saved=sessionStorage.getItem(API_KEY_STORAGE)||'';}catch{keyStorageWarning=true;}
+ try{legacy=localStorage.getItem(API_KEY_STORAGE)||'';}catch{keyStorageWarning=true;}
+ apiKeyMemory=(saved||legacy).trim();
+ if(legacy){
+  // Existing explicit saves are migrated to this tab before removing old storage.
+  try{sessionStorage.setItem(API_KEY_STORAGE,apiKeyMemory);if(sessionStorage.getItem(API_KEY_STORAGE)!==apiKeyMemory)throw Error('Session verification failed');localStorage.removeItem(API_KEY_STORAGE);}
+  catch{keyStorageWarning=true;}
+ }
+ return apiKeyMemory;
+}
+function saveApiKey(value,remember=false){
+ apiKeyMemory=String(value||'').trim();
+ let ok=true;
+ try{if(remember&&apiKeyMemory)sessionStorage.setItem(API_KEY_STORAGE,apiKeyMemory);else sessionStorage.removeItem(API_KEY_STORAGE);}catch{ok=false;}
+ try{localStorage.removeItem(API_KEY_STORAGE);}catch{ok=false;}
+ keyStorageWarning=!ok;return ok;
+}
+function getApiKey(){return apiKeyMemory;}
+function remembersApiKey(){try{return !!sessionStorage.getItem(API_KEY_STORAGE);}catch{return false;}}
+loadApiKey();
+/* BYOK_SESSION_END */
 function updateKeyStatus(){
   const ready=!!getApiKey();
   $('#keyStatus').textContent=ready?'API KEY 設定済み':'API KEY 未設定';
@@ -32,17 +57,20 @@ function updateKeyStatus(){
 function openApiModal(){
   $('#apiKeyInput').value=getApiKey();
   $('#apiKeyInput').type='password';
+  $('#rememberKey').checked=remembersApiKey();
+  $('#keyStorageWarning').hidden=!keyStorageWarning;
   $('#toggleKeyBtn').textContent='表示';
   $('#apiModal').classList.add('open');
   setTimeout(()=>$('#apiKeyInput').focus(),50);
 }
-function closeApiModal(){ $('#apiModal').classList.remove('open'); }
+function closeApiModal(){ $('#apiModal').classList.remove('open');$('#apiKeyInput').value=''; }
 async function byokFetch(url,options={}){
   const key=getApiKey();
   if(!key){ openApiModal(); throw new Error('OpenAI APIキーを設定してください。'); }
   const headers=new Headers(options.headers||{});
   headers.set('Authorization',`Bearer ${key}`);
-  return fetch(url,{...options,headers});
+  if(!['/api/generate','/api/image'].includes(url))throw new Error('Invalid API destination');
+  return fetch(url,{...options,headers,redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
 }
 
 function save(){ localStorage.setItem('fiveWordsState', JSON.stringify(state)); updateStats(); }
