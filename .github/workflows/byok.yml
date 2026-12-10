@@ -8,8 +8,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,3 +24,15 @@ jobs:
           npm install --prefix "$runtime" --ignore-scripts --no-audit --no-fund wrangler@4.172.1
           WRANGLER_JS="$runtime/node_modules/wrangler/bin/wrangler.js" node --test tests/runtime.test.mjs
           "$runtime/node_modules/.bin/wrangler" pages functions build functions --outfile "$RUNNER_TEMP/fivewords-worker.js" --compatibility-date 2026-08-09
+      - name: Verify legacy public assets and test real-browser upgrade with synthetic data
+        run: |
+          set -euo pipefail
+          legacy="$RUNNER_TEMP/fivewords-legacy"
+          mkdir -p "$legacy/icons"
+          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/ -o "$legacy/index.html"
+          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/sw.js -o "$legacy/sw.js"
+          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/manifest.webmanifest -o "$legacy/manifest.webmanifest"
+          printf '%s\n' '1367091c39b3ec8682551edd3df3f677f42e08db43b9e2f03a7f9177305da75f  index.html' '879e363b5ee0a5fdf6ed5780ec8c73243bca4fbdaa4bea7656b80f5228b12523  sw.js' 'cc3f978cfd44d1d6653c6ce0d1d074af67a529eacfddbf4ef1060c0ebefb4da2  manifest.webmanifest' | (cd "$legacy" && sha256sum -c -)
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          node_modules/.bin/playwright install --with-deps chromium
+          FIVEWORDS_LEGACY_DIR="$legacy" node tests/legacy-upgrade.cjs
