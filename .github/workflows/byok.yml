@@ -29,9 +29,9 @@ jobs:
           set -euo pipefail
           legacy="$RUNNER_TEMP/fivewords-legacy"
           mkdir -p "$legacy/icons"
-          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/ -o "$legacy/index.html"
-          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/sw.js -o "$legacy/sw.js"
-          curl -fsS --max-time 20 https://five-words-3d0.pages.dev/manifest.webmanifest -o "$legacy/manifest.webmanifest"
+          curl -fsS --max-time 20 https://3d94612a.five-words-3d0.pages.dev/ -o "$legacy/index.html"
+          curl -fsS --max-time 20 https://3d94612a.five-words-3d0.pages.dev/sw.js -o "$legacy/sw.js"
+          curl -fsS --max-time 20 https://3d94612a.five-words-3d0.pages.dev/manifest.webmanifest -o "$legacy/manifest.webmanifest"
           printf '%s\n' '1367091c39b3ec8682551edd3df3f677f42e08db43b9e2f03a7f9177305da75f  index.html' '879e363b5ee0a5fdf6ed5780ec8c73243bca4fbdaa4bea7656b80f5228b12523  sw.js' 'cc3f978cfd44d1d6653c6ce0d1d074af67a529eacfddbf4ef1060c0ebefb4da2  manifest.webmanifest' | (cd "$legacy" && sha256sum -c -)
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
           node_modules/.bin/playwright install --with-deps chromium
