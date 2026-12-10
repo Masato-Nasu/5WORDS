@@ -21,11 +21,11 @@ $('#toggleKeyBtn').onclick=()=>{const i=$('#apiKeyInput');const show=i.type==='p
 $('#saveKeyBtn').onclick=()=>{
   const key=$('#apiKeyInput').value.trim();
   if(key.length<20){toast('APIキーを入力してください');return}
-  localStorage.setItem(API_KEY_STORAGE,key);updateKeyStatus();closeApiModal();toast('APIキーをこの端末に保存しました');
+  const remember=$('#rememberKey').checked;const ok=saveApiKey(key,remember);updateKeyStatus();closeApiModal();toast(ok?(remember?'このタブ内でキーを保持します':'このページ内でキーを保持します'):'キーは使用できます。旧保存領域を確認してください。');
 };
-$('#deleteKeyBtn').onclick=()=>{localStorage.removeItem(API_KEY_STORAGE);$('#apiKeyInput').value='';updateKeyStatus();closeApiModal();toast('保存したAPIキーを削除しました')};
+$('#deleteKeyBtn').onclick=()=>{const ok=saveApiKey('',false);$('#apiKeyInput').value='';$('#rememberKey').checked=false;updateKeyStatus();closeApiModal();toast(ok?'保存したAPIキーを削除しました':'保存領域の削除を確認できません。ブラウザのサイト設定をご確認ください。')};
 
 // If today is outside the course during development/preview, open the course start date.
 if(!withinCourse(selectedDate)) selectedDate=START;
 renderLessonIntro(); updateStats(); updateKeyStatus(); renderCalendar();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=0.1.4',{updateViaCache:'none'}).catch(()=>{});
