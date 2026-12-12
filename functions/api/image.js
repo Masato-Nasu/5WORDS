@@ -10,7 +10,7 @@ export async function onRequestPost({ request }) {
 
   let upstream;
   try {
-    upstream=await openAI('images/generations',authorization,{model:'gpt-image-2',prompt,size:'1024x1024',quality:'low',output_format:'webp',output_compression:65,n:1});
+    upstream=await openAI('images/generations',authorization,{model:'gpt-image-2.6-flare',prompt,size:'1024x1024',quality:'low',output_format:'webp',output_compression:65,n:1});
   } catch {
     return reply({ error: 'OpenAI Image APIへ接続できませんでした。' }, 502);
   }
