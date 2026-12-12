@@ -45,7 +45,7 @@ export async function onRequestPost({ request }) {
   let upstream;
   try {
     upstream = await openAI('responses',authorization,{
-        model: 'gpt-5-mini',
+        model: 'gpt-6-luna',
         store: false,
         max_output_tokens: 4000,
         reasoning: { effort: 'low' },
