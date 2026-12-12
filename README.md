@@ -75,8 +75,8 @@ AIがその日の新出5語を選び、**5語すべてを使った自然な英�
 
 ### 使用モデル
 
-- 教材生成：`gpt-5-mini` / Responses API
-- 画像生成：`gpt-image-2` / Image API
+- 教材生成：`gpt-6-luna` / Responses API
+- 画像生成：`gpt-image-2.6-flare` / Image API
 - 画像：1024 × 1024 / WebP
 
 ## Data storage
