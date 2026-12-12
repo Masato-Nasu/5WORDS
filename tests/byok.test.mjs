@@ -29,7 +29,7 @@ test('both routes fail closed for redirects and never echo provider error conten
 });
 test('normal generation keeps existing schema and does not store Responses output',async()=>{
  const old=globalThis.fetch;const fixture={words:Array.from({length:5},(_,i)=>({word:'w'+i,pos:'n',meaning:'意味',note:'注'})),sentence:'sentence',translation:'訳',imagePrompt:'scene'};
- try{globalThis.fetch=async(url,init)=>{const b=JSON.parse(init.body);assert.equal(b.store,false);assert.equal(b.model,'gpt-5-mini');return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(fixture)}]}]});};
+ try{globalThis.fetch=async(url,init)=>{const b=JSON.parse(init.body);assert.equal(b.store,false);assert.equal(b.model,'gpt-6-luna');return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(fixture)}]}]});};
  const r=await generate({request:req('/api/generate',body)});assert.deepEqual(await r.json(),fixture);
  globalThis.fetch=async()=>Response.json({data:[{b64_json:'dGVzdA=='}]});assert.deepEqual(await(await image({request:req('/api/image',{prompt:'scene',sentence:'sentence'})})).json(),{b64:'dGVzdA==',mime:'image/webp'});
  }finally{globalThis.fetch=old;}
